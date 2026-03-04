@@ -7,12 +7,10 @@ const express = require('express');
 
   app.use(express.json({ limit: '500kb' }));
 
-  // Health check
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
 
-  // Render HTML to PNG
   app.post('/render', async (req, res) => {
     const { html, width, height, secret } = req.body;
 
@@ -70,38 +68,5 @@ const express = require('express');
   });
 
   app.listen(PORT, () => {
-    console.log(`fanloop-renderer listening on port ${PORT}`);
+    console.log('fanloop-renderer listening on port ' + PORT);
   });
-
-  他に必要なファイル:
-
-  package.json:
-  {
-    "name": "fanloop-renderer",
-    "version": "1.0.0",
-    "description": "Puppeteer rendering service for FanLoop POP
-  materials",
-    "main": "index.js",
-    "scripts": {
-      "start": "node index.js"
-    },
-    "dependencies": {
-      "express": "^4.18.2",
-      "puppeteer": "^21.0.0"
-    }
-  }
-
-  Dockerfile:
-  FROM ghcr.io/puppeteer/puppeteer:21.0.0
-
-  WORKDIR /app
-
-  COPY package.json ./
-  RUN npm install --production
-
-  COPY index.js ./
-
-  ENV PORT=3001
-  EXPOSE 3001
-
-  CMD ["node", "index.js"]
