@@ -1,64 +1,66 @@
-const express = require('express');
-  const puppeteer = require('puppeteer');
+const express = require("express");
+  const puppeteer = require("puppeteer");
 
   const app = express();
   const PORT = process.env.PORT || 3001;
   const RENDER_SECRET = process.env.RENDER_SECRET;
 
-  app.use(express.json({ limit: '500kb' }));
+  app.use(express.json({ limit: "500kb" }));
 
-  app.get('/health', (_req, res) => {
-    res.json({ status: 'ok' });
+  app.get("/health", function(_req, res) {
+    res.json({ status: "ok" });
   });
 
-  app.post('/render', async (req, res) => {
-    const { html, width, height, secret } = req.body;
+  app.post("/render", async function(req, res) {
+    var html = req.body.html;
+    var width = req.body.width;
+    var height = req.body.height;
+    var secret = req.body.secret;
 
     if (secret !== RENDER_SECRET) {
-      return res.status(401).json({ error: 'Unauthorized' });
+      return res.status(401).json({ error: "Unauthorized" });
     }
 
     if (!html || !width || !height) {
-      return res.status(400).json({ error: 'Missing required fields:
-  html, width, height' });
+      return res.status(400).json({ error: "Missing required fields" });
     }
 
-    let browser = null;
+    var browser = null;
     try {
       browser = await puppeteer.launch({
-        headless: 'new',
+        headless: "new",
         args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-gpu',
-        ],
+          "--no-sandbox",
+          "--disable-setuid-sandbox",
+          "--disable-dev-shm-usage",
+          "--disable-gpu"
+        ]
       });
 
-      const page = await browser.newPage();
+      var page = await browser.newPage();
 
       await page.setViewport({
         width: Number(width),
         height: Number(height),
-        deviceScaleFactor: 2,
+        deviceScaleFactor: 2
       });
 
       await page.setContent(html, {
-        waitUntil: 'networkidle0',
-        timeout: 30000,
+        waitUntil: "networkidle0",
+        timeout: 30000
       });
 
-      const screenshot = await page.screenshot({
-        type: 'png',
+      var screenshot = await page.screenshot({
+        type: "png",
         clip: { x: 0, y: 0, width: Number(width), height: Number(height)
-  },
+  }
       });
 
-      res.set('Content-Type', 'image/png');
+      res.set("Content-Type", "image/png");
       res.send(screenshot);
     } catch (err) {
-      console.error('Render error:', err);
-      res.status(500).json({ error: 'Render failed', message: err.message
+      console.error("Render error:", err);
+      res.status(500).json({ error: "Render failed", message: err.message
    });
     } finally {
       if (browser) {
@@ -67,6 +69,6 @@ const express = require('express');
     }
   });
 
-  app.listen(PORT, () => {
-    console.log('fanloop-renderer listening on port ' + PORT);
+  app.listen(PORT, function() {
+    console.log("fanloop-renderer listening on port " + PORT);
   });
